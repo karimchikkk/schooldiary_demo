@@ -27,6 +27,14 @@ function mockGet(path, q = new URLSearchParams()) {
         const parts = path.split('/');
         return MOCK.teacher?.journal?.[`${parts[4]}_${parts[6]}`] ?? [];
     }
+    if (path.startsWith('/api/FinalGrades/user/')) {
+        return Number(path.split('/').pop()) === 25
+            ? (MOCK.student?.finalGrades ?? MOCK.parent?.finalGrades25 ?? []) : [];
+    }
+    if (path.startsWith('/api/FinalGrades/board/class/')) {
+        const parts = path.split('/');
+        return MOCK.teacher?.finalsBoard?.[`${parts[5]}_${parts[7]}`] ?? [];
+    }
     if (path === '/api/Analytics/at-risk') return MOCK.student?.atRisk ?? MOCK.parent?.atRisk ?? MOCK.teacher?.atRisk ?? [];
     if (path.startsWith('/api/Analytics/class/')) return MOCK.teacher?.classOverview55 ?? {};
     if (path === '/api/Analytics/forecast') return q.get('userId') ? (MOCK.parent?.forecast25 ?? []) : (MOCK.student?.forecast ?? []);
@@ -65,6 +73,8 @@ const cases = [
     ['/api/Ai/status', m => has(m) && m.enabled === true],
     ['/api/Parent/children', m => isArr(m) && m.length === 1],
     ['/api/Parent/all', m => isArr(m) && m.length === 109],
+    ['/api/FinalGrades/user/25', m => isArr(m) && m.length === 38],
+    ['/api/FinalGrades/board/class/55/subject/1', m => isArr(m) && m.length === 30],
 ];
 
 let ok = 0, bad = 0;

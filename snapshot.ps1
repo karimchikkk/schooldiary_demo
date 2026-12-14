@@ -61,6 +61,7 @@ $snapshot["student"]["grades"]        = Get-Safe "$base/api/Grades/user/25" (Sna
 $snapshot["student"]["scheduleClass55"] = Get-Safe "$base/api/Schedules/by-class/55" (Snap "student")
 $snapshot["student"]["atRisk"]        = Get-Safe "$base/api/Analytics/at-risk" (Snap "student")
 $snapshot["student"]["forecast"]      = Get-Safe "$base/api/Analytics/forecast" (Snap "student")
+$snapshot["student"]["finalGrades"]   = Get-Safe "$base/api/FinalGrades/user/25" (Snap "student")
 $snapshot["student"]["aiAnalysis"]    = Get-Safe "$base/api/Ai/analysis" (Snap "student")
 $snapshot["student"]["aiGreeting"]    = Get-Safe "$base/api/Ai/greeting" (Snap "student")
 $hwUrl = $base + "/api/Homeworks/by-class/55?start=2026-09-01" + [char]38 + "end=2027-05-31"
@@ -75,6 +76,7 @@ $snapshot["parent"]["atRisk"]       = Get-Safe "$base/api/Analytics/at-risk" (Sn
 $snapshot["parent"]["aiAdvice"]     = Get-Safe "$base/api/Ai/parent-advice" (Snap "parent")
 $snapshot["parent"]["aiGreeting"]   = Get-Safe "$base/api/Ai/parent-greeting" (Snap "parent")
 $snapshot["parent"]["forecast25"]   = Get-Safe "$base/api/Analytics/forecast`?userId=25" (Snap "parent")
+$snapshot["parent"]["finalGrades25"] = Get-Safe "$base/api/FinalGrades/user/25" (Snap "parent")
 $snapshot["parent"]["homeworks55"]  = Get-Safe $hwUrl (Snap "parent")
 
 # ---- Учитель: Китунович (26) ----
@@ -93,8 +95,18 @@ foreach ($sub in $teacherSubjects) {
         $j = Get-Safe "$base/api/Journal/class/$cls/subject/$($sub.id)" (Snap "teacher")
         if ($j -and $j.Count -gt 0) { $journal[$key] = $j }
     }
+}$snapshot["teacher"]["journal"] = $journal
+
+# Итоговый борд (четвертные/годовые) по тем же предметам и классам
+$finalsBoard = [ordered]@{}
+foreach ($sub in $teacherSubjects) {
+    foreach ($cls in @(55, 50, 48)) {
+        $key = "${cls}_$($sub.id)"
+        $b = Get-Safe "$base/api/FinalGrades/board/class/$cls/subject/$($sub.id)" (Snap "teacher")
+        if ($b -and $b.Count -gt 0) { $finalsBoard[$key] = $b }
+    }
 }
-$snapshot["teacher"]["journal"] = $journal
+$snapshot["teacher"]["finalsBoard"] = $finalsBoard
 
 # ---- Админ ----
 Write-Host "Данные админа..."
