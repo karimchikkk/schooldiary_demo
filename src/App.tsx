@@ -7,8 +7,9 @@ import AtRiskPage from './pages/teacher/AtRiskPage';
 import AdminPage from './pages/admin/AdminPage';
 import Layout from './components/Layout';
 import { Routes, Route, Navigate, BrowserRouter } from 'react-router-dom';
-import { AlertTriangle, BookOpen, Calendar, LayoutDashboard } from 'lucide-react';
+import { AlertTriangle, BookOpen, Calendar, LayoutDashboard, Award } from 'lucide-react';
 import SchedulePage from './pages/student/SchedulePage';
+import FinalsPage from './pages/student/FinalsPage';
 import ParentPage from './pages/parent/ParentPage';
 
 enum UserRole {
@@ -31,11 +32,13 @@ function AppContent() {
                 <Layout
                     tabs={[
                         { id: 'grades', label: 'Оценки', icon: <BookOpen className="w-4 h-4" /> },
+                        { id: 'finals', label: 'Итоговые', icon: <Award className="w-4 h-4" /> },
                         { id: 'schedule', label: 'Расписание', icon: <Calendar className="w-4 h-4" /> }
                     ]}
                 >
                     <Routes>
                         <Route path="/grades" element={<GradesPage />} />
+                        <Route path="/finals" element={<FinalsPage />} />
                         <Route path="/schedule" element={<SchedulePage />} />
                         {/* Редирект по умолчанию на оценки */}
                         <Route path="*" element={<Navigate to="/grades" replace />} />

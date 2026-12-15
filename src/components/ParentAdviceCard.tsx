@@ -51,7 +51,7 @@ export default function ParentAdviceCard({ childId, childName }: Props) {
                         <Lightbulb className="w-4 h-4 text-white" />
                     </div>
                     <div className="min-w-0">
-                        <h2 className="text-sm sm:text-base font-black text-slate-800 truncate">
+                        <h2 className="text-sm sm:text-base font-black leading-tight text-slate-800 truncate">
                             Совет для вас
                         </h2>
                         <p className="text-[10px] sm:text-xs text-slate-400 truncate">

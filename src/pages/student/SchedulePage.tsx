@@ -578,9 +578,9 @@ export default function SchedulePage() {
             {/* ХЕДЕР */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 bg-white p-4 sm:p-5 lg:p-6 rounded-xl sm:rounded-2xl shadow-sm border border-slate-100">
                 <div className="min-w-0">
-                    <h1 className="text-2xl sm:text-3xl font-black text-slate-800 flex items-center gap-2 sm:gap-3">
+                    <h1 className="text-2xl sm:text-3xl font-black leading-tight text-slate-800 flex items-center gap-2 sm:gap-3">
                         <Calendar className="text-blue-600 w-6 h-6 sm:w-8 sm:h-8" />
-                        <span className="truncate">Расписание</span>
+                        <span>Расписание</span>
                     </h1>
                     <p className="text-slate-500 mt-1 text-xs sm:text-sm truncate">
                         {user?.role === 1 ? `Ваши занятия: ${user.fullName}`

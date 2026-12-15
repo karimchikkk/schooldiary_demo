@@ -3,7 +3,7 @@ import {
     Award, BookOpen, Clock, Loader2,
     Star, TrendingUp, Users, AlertTriangle, ChevronRight, Sparkles,
 } from 'lucide-react';
-import { api, Child, Grade, AtRiskStudent } from '../../lib/api';
+import { api, Child, Grade, AtRiskStudent, FinalGrade } from '../../lib/api';
 import { useChild } from '../../contexts/ChildContext';
 import ParentAdviceCard from '../../components/ParentAdviceCard';
 
@@ -98,6 +98,7 @@ export default function ParentPage() {
     const { children, loading: childrenLoading, selectedChildId, selectChild, selectedChild, error: childrenError } = useChild();
 
     const [groups, setGroups] = useState<SubjectGroup[]>([]);
+    const [finals, setFinals] = useState<FinalGrade[]>([]);
     const [risk, setRisk] = useState<AtRiskStudent | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
@@ -114,9 +115,12 @@ export default function ParentPage() {
         Promise.all([
             api.grades.getByUser(childId).catch(() => []),
             api.analytics.atRisk().catch(() => []),
+            api.finalGrades.getByUser(childId).catch(() => []),
         ])
-            .then(([gradesData, riskData]) => {
+            .then(([gradesData, riskData, finalsData]) => {
                 if (cancelled) return;
+
+                setFinals(Array.isArray(finalsData) ? finalsData : []);
 
                 const map = new Map<string, SubjectGroup>();
                 (gradesData as any[]).forEach((g, index) => {
@@ -263,7 +267,7 @@ export default function ParentPage() {
                                 <Award className="w-7 h-7 text-yellow-400" />
                             </div>
                             <div className="min-w-0">
-                                <h1 className="text-xl sm:text-2xl font-black text-slate-800 truncate">
+                                <h1 className="text-xl sm:text-2xl font-black leading-tight text-slate-800 truncate">
                                     {selectedChild.fullName}
                                 </h1>
                                 <p className="text-xs sm:text-sm text-slate-400 font-bold flex items-center gap-2 truncate">
@@ -273,6 +277,7 @@ export default function ParentPage() {
                                 </p>
                             </div>
                         </div>
+
                     </header>
 
                     {/* Приветствие родителю */}
@@ -329,6 +334,50 @@ export default function ParentPage() {
 
                     {/* Совет родителю от ИИ */}
                     <ParentAdviceCard childId={selectedChild.studentId} childName={selectedChild.fullName} />
+
+                    {/* Итоговые оценки */}
+                    {finals.length > 0 && (
+                        <section className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                            <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-2">
+                                <Award className="w-4 h-4 text-amber-500" />
+                                <h2 className="font-black text-slate-800 text-sm">Итоговые оценки</h2>
+                            </div>
+                            <div className="p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                                {[...finals]
+                                    .sort((a, b) =>
+                                        (a.subjectName || '').localeCompare(b.subjectName || '', 'ru')
+                                        || a.kind.localeCompare(b.kind)
+                                        || a.quarter - b.quarter
+                                    )
+                                    .map(f => (
+                                        <div
+                                            key={`${f.subjectId}-${f.kind}-${f.quarter}`}
+                                            className={`rounded-xl border-2 p-2.5 flex items-center justify-between gap-2 ${
+                                                f.kind === 'Annual'
+                                                    ? 'border-violet-200 bg-violet-50/40'
+                                                    : 'border-amber-200 bg-amber-50/30'
+                                            }`}
+                                        >
+                                            <div className="min-w-0">
+                                                <div className="text-[10px] font-bold text-slate-400 uppercase truncate">
+                                                    {f.kind === 'Annual' ? 'Год' : `${f.quarter} четв.`}
+                                                </div>
+                                                <div className="text-xs font-bold text-slate-700 truncate">
+                                                    {f.subjectName}
+                                                </div>
+                                            </div>
+                                            <div className={`shrink-0 w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm ${
+                                                f.kind === 'Annual'
+                                                    ? 'bg-violet-100 text-violet-700'
+                                                    : 'bg-amber-100 text-amber-700'
+                                            }`}>
+                                                {f.value}
+                                            </div>
+                                        </div>
+                                    ))}
+                            </div>
+                        </section>
+                    )}
 
                     {/* Предметы */}
                     <section className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">

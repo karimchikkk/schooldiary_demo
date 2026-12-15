@@ -116,7 +116,7 @@ export default function AtRiskPage() {
             {/* Заголовок */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                 <div className="flex-1">
-                    <h1 className="text-xl sm:text-2xl font-black text-slate-800 flex items-center gap-2">
+                    <h1 className="text-xl sm:text-2xl font-black leading-tight text-slate-800 flex items-center gap-2">
                         <AlertTriangle className="w-5 h-5 text-amber-500" />
                         Кто отстаёт
                     </h1>

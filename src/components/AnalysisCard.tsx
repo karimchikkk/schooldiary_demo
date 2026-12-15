@@ -49,7 +49,7 @@ export default function AnalysisCard({ allowRefresh = true }: Props) {
                         <Sparkles className="w-4 h-4 text-white" />
                     </div>
                     <div className="min-w-0">
-                        <h2 className="text-sm sm:text-base font-black text-slate-800 truncate">Мой анализ</h2>
+                        <h2 className="text-sm sm:text-base font-black leading-tight text-slate-800 truncate">Мой анализ</h2>
                         <p className="text-[10px] sm:text-xs text-slate-400 truncate">
                             {data?.fromCache ? 'из кэша' : data?.isStub ? 'предварительный разбор' : 'сформировано ИИ'}
                         </p>

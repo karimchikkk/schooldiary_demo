@@ -21,7 +21,7 @@ export default function Layout({ children, tabs }: LayoutProps) {
     return (
         <div className="min-h-screen bg-slate-50 flex flex-col">
             {/* Header */}
-            <header className="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
+            <header className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         <div className="flex items-center justify-center w-9 h-9 bg-blue-600 rounded-lg">
@@ -29,12 +29,10 @@ export default function Layout({ children, tabs }: LayoutProps) {
                         </div>
                         <span className="font-bold text-slate-800 text-lg hidden sm:block">Электронный дневник</span>
                         <span className="font-bold text-slate-800 text-lg sm:hidden">Дневник</span>
+                        <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-lg bg-amber-100 text-amber-700 text-[10px] font-black uppercase tracking-wider">Демо</span>
                     </div>
 
                     <div className="flex items-center gap-3">
-                        <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-700 text-[11px] font-bold border border-amber-200">
-                            ДЕМО
-                        </span>
                         <div className="hidden sm:flex flex-col items-end">
                             <span className="text-sm font-semibold text-slate-700">{user?.fullName}</span>
                             <span className="text-[11px] text-slate-400">

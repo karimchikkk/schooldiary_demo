@@ -200,7 +200,7 @@ export default function AdminPage() {
             {/* ХЕДЕР */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="min-w-0">
-                    <h2 className="text-xl sm:text-2xl font-black text-slate-800 truncate">Администрирование</h2>
+                    <h2 className="text-xl sm:text-2xl font-black leading-tight text-slate-800">Администрирование</h2>
                     <p className="text-slate-500 text-xs sm:text-sm mt-0.5 truncate">Управление пользователями и классами</p>
                 </div>
                 <button onClick={loadAll} className="flex items-center gap-1.5 sm:gap-2 text-slate-500 hover:text-slate-700 bg-white border border-slate-200 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg hover:border-slate-300 transition-all text-xs sm:text-sm">

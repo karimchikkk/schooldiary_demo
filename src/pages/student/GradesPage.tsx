@@ -4,7 +4,7 @@ import {
     LayoutGrid, Zap, Search, ChevronRight, // Незначительные ошибки
     Award, Clock, ArrowUpRight, ArrowDownRight, X, Info, CheckCircle2
 } from 'lucide-react';
-import { api, Grade } from '../../lib/api';
+import { api, Grade, FinalGrade } from '../../lib/api';
 import { useAuth } from '../../contexts/AuthContext';
 import GreetingBanner from '../../components/GreetingBanner';
 import AnalysisCard from '../../components/AnalysisCard';
@@ -142,21 +142,29 @@ export default function GradesPage() {
     const [searchQuery, setSearchQuery] = useState('');
     const [filterType, setFilterType] = useState<'all' | 'high' | 'low'>('all');
     const [selectedGroup, setSelectedGroup] = useState<SubjectGroup | null>(null);
+    const [finals, setFinals] = useState<FinalGrade[]>([]);
     const [, setClassName] = useState('');
 
     const loadData = async () => {
         const currentId = user?.userId || (user as any)?.id;
-        if (!currentId) return;
+        if (!currentId) {
+            // Пользователь ещё не поднялся — не остаёмся на вечной загрузке.
+            setLoading(false);
+            return;
+        }
 
         setLoading(true);
         setError('');
 
         try {
-            const [subjectsData, gradesData, classesData] = await Promise.all([
+            const [subjectsData, gradesData, classesData, finalsData] = await Promise.all([
                 api.subjects.all().catch(() => []),
                 api.grades.getByUser(currentId).catch(() => []),
-                api.classes.all().catch(() => [])
+                api.classes.all().catch(() => []),
+                api.finalGrades.getByUser(currentId).catch(() => []),
             ]);
+
+            setFinals(Array.isArray(finalsData) ? finalsData : []);
 
             if (Array.isArray(classesData)) {
                 const userClassId = Number(user?.classId);
@@ -289,7 +297,7 @@ export default function GradesPage() {
                         <Award className="w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 text-yellow-400" />
                     </div>
                     <div className="min-w-0 flex-1">
-                        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tighter text-slate-800 truncate">
+                        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-tight text-slate-800">
                             Учебный профиль
                         </h1>
                         <p className="text-slate-400 font-bold flex items-center gap-1 sm:gap-2 mt-1 min-w-0 text-xs sm:text-sm truncate">
@@ -343,6 +351,52 @@ export default function GradesPage() {
                     gradient="from-emerald-500 to-teal-600"
                 />
             </section>
+
+            {/* ИТОГОВЫЕ ОЦЕНКИ: четвертные и годовая */}
+            {finals.length > 0 && (
+                <section className="bg-white rounded-2xl sm:rounded-[2.5rem] border border-slate-100 shadow-sm p-4 sm:p-6">
+                    <div className="flex items-center gap-2 mb-4">
+                        <Award className="w-5 h-5 sm:w-6 sm:h-6 text-amber-500" />
+                        <h3 className="text-sm sm:text-base font-black text-slate-700 uppercase tracking-wider">
+                            Итоговые оценки
+                        </h3>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
+                        {[...finals]
+                            .sort((a, b) =>
+                                (a.subjectName || '').localeCompare(b.subjectName || '', 'ru')
+                                || a.kind.localeCompare(b.kind)
+                                || a.quarter - b.quarter
+                            )
+                            .map(f => (
+                                <div
+                                    key={`${f.subjectId}-${f.kind}-${f.quarter}`}
+                                    className={`rounded-xl border-2 p-3 flex items-center justify-between gap-2 ${
+                                        f.kind === 'Annual'
+                                            ? 'border-violet-200 bg-violet-50/40'
+                                            : 'border-amber-200 bg-amber-50/30'
+                                    }`}
+                                >
+                                    <div className="min-w-0">
+                                        <div className="text-[10px] sm:text-xs font-bold text-slate-400 uppercase truncate">
+                                            {f.kind === 'Annual' ? 'Год' : `${f.quarter} четв.`}
+                                        </div>
+                                        <div className="text-xs sm:text-sm font-bold text-slate-700 truncate">
+                                            {f.subjectName}
+                                        </div>
+                                    </div>
+                                    <div className={`shrink-0 w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center font-black text-base ${
+                                        f.kind === 'Annual'
+                                            ? 'bg-violet-100 text-violet-700'
+                                            : 'bg-amber-100 text-amber-700'
+                                    }`}>
+                                        {f.value}
+                                    </div>
+                                </div>
+                            ))}
+                    </div>
+                </section>
+            )}
 
             {/* РАЗБОР УСПЕВАЕМОСТИ */}
             <AnalysisCard />
@@ -418,7 +472,7 @@ export default function GradesPage() {
                                         )}
                                     </div>
 
-                                    <h3 className="text-xl sm:text-2xl font-black text-slate-800 leading-tight mb-2 sm:mb-3 group-hover:text-blue-600 transition-colors truncate">
+                                    <h3 className="text-xl sm:text-2xl font-black text-slate-800 leading-tight mb-2 sm:mb-3 group-hover:text-blue-600 transition-colors break-words">
                                         {group.subject}
                                     </h3>
 
